@@ -1,0 +1,26 @@
+{
+  "app": "sake-collection",
+  "version": 2,
+  "source": "claude-code",
+  "createdAt": "2026-11-28T15:54:00+07:00",
+  "bottles": [
+    {
+      "purchaseDate": "2026-11-28",
+      "name": "シーバスリーガル エクストラ 13年 テキーラカスク セレクション（Chivas Regal Extra 13 Tequila Cask Selection）",
+      "brand": "シーバス・ブラザーズ（Chivas Brothers）",
+      "category": "ウイスキー",
+      "group": "スコッチ",
+      "style": "ブレンデッド",
+      "country": "スコットランド",
+      "region": "",
+      "volumeMl": 700,
+      "abv": 40,
+      "priceTHB": 1344,
+      "shop": "Big C（Pattaya Klang）",
+      "status": "未開栓",
+      "rating": 0,
+      "memo": "13年以上熟成の原酒を使ったブレンデッドスコッチを、テキーラの空き樽で仕上げたシーバス初のテキーラカスク品。シーバスらしい蜂蜜や洋梨の甘さに、テキーラ樽由来のほのかなスパイスや柑橘の風味が加わる。",
+      "photos": ["photos/20261128-1554-chivas-regal-extra-13-tequila-cask-1.webp"]
+    }
+  ]
+}
