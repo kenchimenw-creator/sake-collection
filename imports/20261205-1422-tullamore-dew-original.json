@@ -1,0 +1,26 @@
+{
+  "app": "sake-collection",
+  "version": 2,
+  "source": "claude-code",
+  "createdAt": "2026-12-05T14:22:00+07:00",
+  "bottles": [
+    {
+      "purchaseDate": "2026-12-05",
+      "name": "タラモア D.E.W. オリジナル アイリッシュウイスキー（Tullamore D.E.W. Original）",
+      "brand": "タラモア D.E.W.（ウィリアム・グラント＆サンズ）",
+      "category": "ウイスキー",
+      "group": "アイリッシュ",
+      "style": "ブレンデッド",
+      "country": "アイルランド",
+      "region": "オファリー州タラモア",
+      "volumeMl": 700,
+      "abv": 40,
+      "priceTHB": 1199,
+      "shop": "Tops（Central Bangrak）",
+      "status": "未開栓",
+      "rating": 0,
+      "memo": "グレーン・モルト・ポットスチルの3種の原酒を合わせ、3回蒸溜した「トリプルブレンド」のアイリッシュ。バーボン樽やシェリー樽などで熟成し、青りんごやバニラの軽やかな甘さで飲みやすい。",
+      "photos": ["photos/20261205-1422-tullamore-dew-original-1.webp"]
+    }
+  ]
+}
