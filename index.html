@@ -2997,8 +2997,10 @@ async function checkImports(fromMenu = false) {
     for (const name of pending) {
       try {
         const data = await fetchImportJSON(name);
-        if (data?.app !== 'sake-collection' || !Array.isArray(data.bottles) || !data.bottles.length) throw new Error(t('badFormat'));
-        files.push({ name, bottles: data.bottles });
+        // 再購入は bottles とは別の repurchases に書く（再購入に対応していない古い版のアプリが新規として取り込まないように）
+        const list = [...(Array.isArray(data?.bottles) ? data.bottles : []), ...(Array.isArray(data?.repurchases) ? data.repurchases.filter(isRepurchase) : [])];
+        if (data?.app !== 'sake-collection' || !list.length) throw new Error(t('badFormat'));
+        files.push({ name, bottles: list });
       } catch (err) {
         console.warn(`imports/${name}`, err);
         // 404 は公開の反映待ちの可能性があるので次回に回す

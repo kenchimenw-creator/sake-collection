@@ -137,6 +137,7 @@ index.html の `TAXONOMY` が正です。`category` と `group` は下の表の�
 - 対象の記録の **No.** をユーザーに確認する（リポジトリからは分からない）。`repurchase.name` には対象の銘柄名を書く（取り込み時の確認画面で、アプリの記録名と違えば ⚠ が表示される）
 - 書くのは今回の購入情報だけ：`purchaseDate`（必須）・`priceTHB`・`shop`・`status`（申告がなければ「未開栓」）。容量が前回と違う場合だけ `volumeMl` を書く
 - 分類・メモ・写真などは書かない（既存の記録の内容が残る。写真はアプリで追加）
+- 再購入は `bottles` ではなく **`repurchases`** に書く（`bottles` は省略可）。再購入に対応していない古い版のアプリが開いたままでも、新規の記録として取り込まれないようにするため
 - 作成前に表で確認を取る点、ファイル名・`index.json`・検証・PR の手順は新規登録と同じ（スラッグは例：`silver-wolf-repurchase`）
 - アプリは記録の今の購入情報を購入履歴に移し、今回の購入情報に置き換える（日付が古い購入なら履歴に入るだけで、状態は変えない）
 
@@ -146,7 +147,7 @@ index.html の `TAXONOMY` が正です。`category` と `group` は下の表の�
   "version": 2,
   "source": "claude-code",
   "createdAt": "2026-12-13T14:30:00+07:00",
-  "bottles": [
+  "repurchases": [
     {
       "repurchase": { "no": 12, "name": "シルバーウルフ" },
       "purchaseDate": "2026-12-12",
