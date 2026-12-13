@@ -43,11 +43,18 @@ for (const name of files) {
   try { data = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (err) { e(`JSON として読めません（${err.message}）`); continue; }
   if (data.app !== 'sake-collection') e('app は "sake-collection" にしてください');
   if (![1, 2].includes(data.version)) e('version は 2（旧形式は 1）にしてください');
-  if (!Array.isArray(data.bottles) || !data.bottles.length) { e('bottles が空です'); continue; }
-  data.bottles.forEach((b, i) => {
-    const be = (msg) => e(`bottles[${i}] ${msg}`);
-    const bw = (msg) => warns.push(`${name}: bottles[${i}] ${msg}`);
+  const newOnes = data.bottles === undefined ? [] : data.bottles;
+  const reps = data.repurchases === undefined ? [] : data.repurchases;
+  if (!Array.isArray(newOnes) || !Array.isArray(reps)) { e('bottles／repurchases は配列にしてください'); continue; }
+  if (!newOnes.length && !reps.length) { e('bottles（新規）も repurchases（再購入）も空です'); continue; }
+  const entries = [...newOnes.map((b, i) => ['bottles', i, b]), ...reps.map((b, i) => ['repurchases', i, b])];
+  entries.forEach(([key, i, b]) => {
+    const be = (msg) => e(`${key}[${i}] ${msg}`);
+    const bw = (msg) => warns.push(`${name}: ${key}[${i}] ${msg}`);
+    if (!b || typeof b !== 'object') { be('オブジェクトにしてください'); return; }
     if ('no' in b) be('no は付けないでください');
+    if (key === 'bottles' && b.repurchase !== undefined) { be('再購入は bottles ではなく repurchases に書いてください（古い版のアプリが新規として取り込むのを防ぐため）'); return; }
+    if (key === 'repurchases' && b.repurchase === undefined) { be('repurchases の各項目には repurchase: { "no", "name" } が必要です'); return; }
     // 再購入：既存の記録（No.）に購入履歴を追加する。分類などは書かない
     if (b.repurchase !== undefined) {
       const r = b.repurchase;
