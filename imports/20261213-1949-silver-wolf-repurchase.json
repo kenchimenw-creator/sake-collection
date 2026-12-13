@@ -1,0 +1,15 @@
+{
+  "app": "sake-collection",
+  "version": 2,
+  "source": "claude-code",
+  "createdAt": "2026-12-13T19:49:00+07:00",
+  "bottles": [
+    {
+      "repurchase": { "no": 2, "name": "シルバーウルフ" },
+      "purchaseDate": "2026-12-12",
+      "priceTHB": 299,
+      "shop": "Tops",
+      "status": "開栓済み"
+    }
+  ]
+}
