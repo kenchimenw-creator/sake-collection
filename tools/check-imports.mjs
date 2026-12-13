@@ -48,6 +48,21 @@ for (const name of files) {
     const be = (msg) => e(`bottles[${i}] ${msg}`);
     const bw = (msg) => warns.push(`${name}: bottles[${i}] ${msg}`);
     if ('no' in b) be('no は付けないでください');
+    // 再購入：既存の記録（No.）に購入履歴を追加する。分類などは書かない
+    if (b.repurchase !== undefined) {
+      const r = b.repurchase;
+      if (!r || typeof r !== 'object') { be('repurchase は { "no": 番号, "name": "銘柄名" } にしてください'); return; }
+      if (!(Number.isInteger(r.no) && r.no > 0)) be('repurchase.no はアプリの No.（1以上の整数）にしてください');
+      if (!r.name || typeof r.name !== 'string') be('repurchase.name に対象の銘柄名を書いてください（確認画面での照合用）');
+      if (!YMD_RE.test(b.purchaseDate || '')) be('再購入の purchaseDate（YYYY-MM-DD）は必須です');
+      if (!STATUSES.includes(b.status)) be(`status「${b.status}」は ${STATUSES.join('／')} のいずれかにしてください`);
+      for (const k of ['volumeMl', 'priceTHB']) if (b[k] !== undefined && !isNum(b[k])) be(`${k} は数値（または null）にしてください`);
+      if (b.shop !== undefined && typeof b.shop !== 'string') be('shop は文字列にしてください');
+      if (b.photos !== undefined && !(Array.isArray(b.photos) && !b.photos.length)) be('再購入では photos を使えません（写真はアプリで追加）');
+      const extra = Object.keys(b).filter((k) => !['repurchase', 'purchaseDate', 'priceTHB', 'volumeMl', 'shop', 'status', 'photos'].includes(k));
+      if (extra.length) bw(`再購入では ${extra.join('・')} は使われません（既存の記録の内容が残ります）`);
+      return;
+    }
     // 写真：ユーザーから受け取ったものだけ imports/photos/ に置いてパスで指定（なければ空配列）
     if (!Array.isArray(b.photos)) be('photos は配列にしてください（写真がなければ []）');
     else {
