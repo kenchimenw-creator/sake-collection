@@ -193,6 +193,19 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .badge.sample { border-style: dashed; color: var(--muted); }
 .badge.nophoto { font-size: 10px; border-style: dashed; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 .tbl .badge.nophoto { display: block; width: max-content; margin-top: 4px; }
+.badge.repeat { border-color: var(--gold); color: var(--accent); }
+.tbl .badge.repeat { margin-left: 6px; vertical-align: 1px; }
+/* 購入履歴（過去の購入） */
+.purchase-list { display: grid; gap: 6px; margin: 4px 0 8px; }
+.purchase-row { display: grid; grid-template-columns: 10em 8em 6.5em minmax(0, 1fr) 38px; gap: 6px; align-items: center; }
+.purchase-row > * { min-width: 0; }
+.purchase-empty { color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) {
+  .purchase-row { grid-template-columns: 1fr 1fr 38px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+  .purchase-row .p-date { grid-column: 1 / 3; }
+  .purchase-row .p-shop { grid-column: 1 / 3; }
+  .purchase-row .p-del { grid-column: 3; grid-row: 1; }
+}
 
 /* ===== カード表示 ===== */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
@@ -627,6 +640,11 @@ body:not([data-auth="loading"]) #bootScreen { display: none; }
           <div class="field"><label for="fPrice" data-i18n="price">購入金額</label><div class="with-unit"><input type="text" id="fPrice" inputmode="decimal" autocomplete="off"><span>THB</span></div></div>
           <div class="field"><label data-i18n="unitAuto">100mlあたり単価（自動）</label><div class="calc num" id="fUnit">—</div></div>
           <div class="field full"><label for="fShop" data-i18n="shop">購入店</label><input type="text" id="fShop" list="dlShop" autocomplete="off"></div>
+          <div class="field full" id="purchaseField">
+            <label data-i18n="purchaseHistory">購入履歴（過去の購入）</label>
+            <div class="purchase-list" id="purchaseList"></div>
+            <div><button type="button" class="btn small" id="repurchaseBtn" data-i18n="repurchase">＋ 再購入を記録</button></div>
+          </div>
         </div>
       </fieldset>
       <fieldset>
@@ -890,6 +908,9 @@ const I18N = {
     lgBasic: '基本情報', weekAuto: '週番号（自動）', purchaseDate: '購入日', status: '状態', name: '銘柄名', nameRequired: '銘柄名を入力してください',
     brand: 'ブランド／蒸留所・醸造所', category: '種別', group: '大分類', style: '小分類', stylePh: '例：シングルモルト（候補から選ぶか自由入力）',
     groupNone: '（未選択）', legacyLine: '旧サブ種別：{v}',
+    purchaseHistory: '購入履歴（過去の購入）', repurchase: '＋ 再購入を記録', noPurchaseHistory: '過去の購入はありません',
+    repurchaseMoved: 'これまでの購入情報を履歴に移しました。今回の購入日・金額・購入店を入力して保存してください',
+    badPurchaseHistory: '購入履歴の購入日を正しく入力してください', boughtN: '購入{n}回', brandsN: '{n}銘柄', pastShop: '購入店',
     lgDetail: '詳細', country: '原産国', region: '産地・地域', volume: '内容量', abv: 'アルコール度数', price: '購入金額', unitAuto: '100mlあたり単価（自動）', shop: '購入店',
     lgRating: '評価・メモ', rating: '評価', memo: 'メモ', stars: '{n}つ星',
     lgPhotos: '写真（最大3枚）', photoHint: 'ここに画像をドラッグ＆ドロップしても追加できます。◀ ▶ で並べ替え（1枚目が一覧のサムネイルになります）。',
@@ -933,6 +954,9 @@ const I18N = {
     offlineCantCheck: 'オフラインのため確認できません', importsOfflineState: 'オフラインのため取り込み状況を確認できません', badFormat: '形式が不正です',
     importsBad: '読み込めない登録データがあります：{list}', importsNone: '新しい登録データはありません', importsTitle: '新しい登録データ',
     importsBody: '新しい登録データが{n}件あります。\n\n{lines}\n\nNo. は続きから採番されます。', andMore: 'ほか{n}件', unnamed: '（名称未設定）',
+    importsRepurchaseLine: '・No.{no} {name}：購入履歴を追加（{date}）', importsRepurchaseWarn: ' ⚠ 登録データの銘柄名「{want}」と異なります',
+    importsRepurchaseMissing: '・No.{no} {want}：該当する記録がありません（取り込みません）',
+    importsRepurchaseSkipped: '（{list} は該当する記録がないため追加していません）',
     importsPhotos: '写真を準備しています…', importsPhotoFail: '（写真{n}枚は読み込めませんでした）',
     later: '後で', importIt: '取り込む', importsElsewhere: '他の端末で取り込み済みです', importsDone: '{n}件を取り込みました', importsCheckFailed: '登録データを確認できませんでした：{e}',
     logoutBody: '{email} からログアウトしますか？', logoutPending: '\n\nまだクラウドに送信されていない変更があります。次に同じアカウントでログインしたときに送信されます。',
@@ -993,6 +1017,9 @@ const I18N = {
     lgBasic: 'Basics', weekAuto: 'Week (auto)', purchaseDate: 'Purchase date', status: 'Status', name: 'Name', nameRequired: 'Please enter a name',
     brand: 'Brand / distillery / brewery', category: 'Type', group: 'Class', style: 'Style', stylePh: 'e.g. Single Malt (pick or type)',
     groupNone: '(not set)', legacyLine: 'Old sub-type: {v}',
+    purchaseHistory: 'Purchase history (earlier purchases)', repurchase: '+ Record a repurchase', noPurchaseHistory: 'No earlier purchases',
+    repurchaseMoved: 'The previous purchase was moved to the history. Enter this purchase\'s date, price and shop, then save.',
+    badPurchaseHistory: 'Enter a valid date for each purchase in the history', boughtN: 'Bought {n}×', brandsN: '{n} labels', pastShop: 'Shop',
     lgDetail: 'Details', country: 'Country', region: 'Region', volume: 'Volume', abv: 'ABV', price: 'Price', unitAuto: 'Price per 100ml (auto)', shop: 'Shop',
     lgRating: 'Rating & memo', rating: 'Rating', memo: 'Memo', stars: '{n} stars',
     lgPhotos: 'Photos (up to 3)', photoHint: 'You can also drag & drop images here. Use ◀ ▶ to reorder (the first photo is the list thumbnail).',
@@ -1036,6 +1063,9 @@ const I18N = {
     offlineCantCheck: 'Cannot check while offline', importsOfflineState: 'Cannot check import status while offline', badFormat: 'Invalid format',
     importsBad: 'Some registration files could not be read: {list}', importsNone: 'No new registration data', importsTitle: 'New registration data',
     importsBody: '{n} new bottles are ready to import.\n\n{lines}\n\nNumbers will continue from the current ones.', andMore: 'and {n} more', unnamed: '(no name)',
+    importsRepurchaseLine: '・No.{no} {name}: add a purchase ({date})', importsRepurchaseWarn: ' ⚠ differs from the name in the data ("{want}")',
+    importsRepurchaseMissing: '・No.{no} {want}: no matching record (will be skipped)',
+    importsRepurchaseSkipped: ' ({list} skipped: no matching record)',
     importsPhotos: 'Preparing photos…', importsPhotoFail: ' ({n} photos could not be loaded)',
     later: 'Later', importIt: 'Import', importsElsewhere: 'Already imported on another device', importsDone: 'Imported {n} bottles', importsCheckFailed: 'Could not check registration data: {e}',
     logoutBody: 'Sign out of {email}?', logoutPending: '\n\nSome changes have not been sent yet. They will be sent the next time you sign in with this account.',
@@ -1197,6 +1227,14 @@ const importsRef = () => doc(db, 'users', uid, 'meta', 'imports');
 const shareRef = () => doc(db, 'users', uid, 'meta', 'share');   // { enabled, token }（閲覧用リンク）
 
 // 保存用の形にする（画面用の id、旧形式の photoIds・subCategory は含めない）
+// 購入履歴：記録の購入日・金額・容量・購入店は最新の購入。それより前の購入は purchases に新しい順で持つ
+const pastPurchases = (b) => (Array.isArray(b?.purchases) ? b.purchases.filter((p) => p && isValidYMD(p.date)) : []);
+const currentPurchase = (b) => ({ date: b.purchaseDate, priceTHB: b.priceTHB ?? null, volumeMl: b.volumeMl ?? null, shop: b.shop || '' });
+const allPurchases = (b) => [currentPurchase(b), ...pastPurchases(b)];
+const purchaseCount = (b) => 1 + pastPurchases(b).length;
+const spentTHB = (b) => allPurchases(b).reduce((s, p) => s + (p.priceTHB || 0), 0);
+const byDateDesc = (a, b) => String(b.date).localeCompare(String(a.date));
+
 function toBottleDoc(b) {
   const { id, photoIds, subCategory, ...rest } = b;
   if (subCategory && rest.legacySubCategory == null) rest.legacySubCategory = subCategory;
@@ -1651,7 +1689,7 @@ function renderList() {
     return;
   }
 
-  const total = list.reduce((s, b) => s + (b.priceTHB || 0), 0);
+  const total = list.reduce((s, b) => s + spentTHB(b), 0);
   $('#listSummary').textContent = t('summary', {
     all, shown: list.length, total: fmtTHB(total), samples: sampleCount ? t('summarySamples', { n: sampleCount }) : '',
   });
@@ -1669,6 +1707,7 @@ function renderList() {
 const noPhotoBadge = () => `<span class="badge nophoto">${esc(t('noPhoto'))}</span>`;
 const statusBadge = (b) => `<span class="badge st-${esc(b.status)}">${esc(tv(b.status))}</span>`;
 const sampleBadge = () => `<span class="badge sample">${esc(t('sample'))}</span>`;
+const repeatBadge = (b) => (purchaseCount(b) > 1 ? `<span class="badge repeat">${esc(t('boughtN', { n: purchaseCount(b) }))}</span>` : '');
 
 function tableHTML(list, base) {
   const th = (key, label, cls = '') => {
@@ -1685,7 +1724,7 @@ function tableHTML(list, base) {
       <td class="num">${esc(displayNo(b))}${b.isSample ? ' ' + sampleBadge() : ''}</td>
       <td class="num">${esc(b.purchaseDate || '')}</td>
       <td>${weekLabel(weekNumber(b.purchaseDate, base))}</td>
-      <td class="name-cell"><strong>${esc(b.name)}</strong>${b.brand ? `<div>${esc(b.brand)}</div>` : ''}</td>
+      <td class="name-cell"><strong>${esc(b.name)}</strong>${repeatBadge(b)}${b.brand ? `<div>${esc(b.brand)}</div>` : ''}</td>
       <td class="name-cell">${esc(catPath(b))}</td>
       <td>${esc(tv(b.country))}${b.region ? `<div class="meta-line">${esc(b.region)}</div>` : ''}</td>
       <td class="r num">${b.volumeMl != null ? fmtNum(b.volumeMl) + 'ml' : '—'}</td>
@@ -1714,7 +1753,7 @@ function cardsHTML(list, base) {
     const endTag = n ? '</button>' : '</div>';
     return `<article class="card" data-id="${esc(b.id)}">
       ${photo}
-        <div class="overlay">${statusBadge(b)}${b.isSample ? sampleBadge() : ''}${n ? '' : noPhotoBadge()}</div>
+        <div class="overlay">${statusBadge(b)}${repeatBadge(b)}${b.isSample ? sampleBadge() : ''}${n ? '' : noPhotoBadge()}</div>
         ${n > 1 ? `<span class="cnt">📷 ${n}</span>` : ''}
       ${endTag}
       <div class="card-body">
@@ -1941,6 +1980,14 @@ function setupForm() {
   $('#deleteBtn').addEventListener('click', deleteFromForm);
   $$('#editDialog [data-close]').forEach((b) => b.addEventListener('click', () => $('#editDialog').close()));
   $('#editDialog').addEventListener('close', () => { form.photos = []; });
+  $('#repurchaseBtn').addEventListener('click', recordRepurchase);
+  $('#purchaseList').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-premove]');
+    if (!del || form.readOnly) return;
+    form.purchases = readPurchaseRows();
+    form.purchases.splice(Number(del.dataset.premove), 1);
+    renderPurchases();
+  });
 }
 
 // 言語に依存するフォーム内の選択肢を作り直す
@@ -1988,6 +2035,7 @@ function openForm(bottle = null) {
   // 既存写真はドキュメント内のサムネイルで表示（本体は読み込まない）
   form.photos = (bottle?.photos || []).map((p) => ({ id: p.id, thumb: p.thumb }));
   form.originalPhotoIds = form.photos.map((p) => p.id);
+  form.purchases = pastPurchases(bottle).map((p) => ({ ...p }));
 
   // 未移行（大分類を持たない旧形式）の記録は、自動判定の結果を初期値にする
   const cls = bottle && bottle.group === undefined ? autoClassify(bottle)
@@ -2022,6 +2070,7 @@ function openForm(bottle = null) {
   updateCalcFields();
 
   renderPhotoSlots();
+  renderPurchases();
 
   const dlg = $('#editDialog');
   if (!dlg.open) dlg.showModal();
@@ -2029,6 +2078,44 @@ function openForm(bottle = null) {
   if (!bottle) $('#fName').focus();
 }
 form.readOnly = false;
+
+// 購入履歴（過去の購入）の入力欄。新規追加のときは表示しない
+function renderPurchases() {
+  const ro = form.readOnly;
+  $('#purchaseField').hidden = !form.editingId || (ro && !form.purchases.length);
+  $('#repurchaseBtn').hidden = ro;
+  $('#purchaseList').innerHTML = form.purchases.length ? form.purchases.map((p, i) => `<div class="purchase-row">
+      <input type="date" class="p-date" value="${esc(p.date || '')}" aria-label="${esc(t('purchaseDate'))}">
+      <div class="with-unit p-price"><input type="text" inputmode="decimal" autocomplete="off" value="${p.priceTHB != null ? esc(fmtNum(p.priceTHB, 2)) : ''}" aria-label="${esc(t('price'))}"><span>THB</span></div>
+      <div class="with-unit p-vol"><input type="number" min="0" step="1" inputmode="numeric" value="${p.volumeMl ?? ''}" aria-label="${esc(t('volume'))}"><span>ml</span></div>
+      <input type="text" class="p-shop" list="dlShop" autocomplete="off" value="${esc(p.shop || '')}" placeholder="${esc(t('pastShop'))}" aria-label="${esc(t('shop'))}">
+      ${ro ? '<span></span>' : `<button type="button" class="icon-btn p-del" data-premove="${i}" aria-label="${esc(t('delete'))}">✕</button>`}
+    </div>`).join('') : `<div class="purchase-empty">${esc(t('noPurchaseHistory'))}</div>`;
+}
+function readPurchaseRows() {
+  return $$('#purchaseList .purchase-row').map((row) => ({
+    date: $('.p-date', row).value,
+    priceTHB: parseNum($('.p-price input', row).value),
+    volumeMl: parseNum($('.p-vol input', row).value),
+    shop: $('.p-shop', row).value.trim(),
+  }));
+}
+// ［再購入を記録］：今の購入情報を履歴に移し、今回の購入を入力できるようにする
+function recordRepurchase() {
+  if (form.readOnly) return;
+  const date = $('#fDate').value;
+  if (!isValidYMD(date)) { toast(t('badDate')); $('#fDate').focus(); return; }
+  form.purchases = readPurchaseRows();
+  form.purchases.unshift({ date, priceTHB: parseNum($('#fPrice').value), volumeMl: parseNum($('#fVol').value), shop: $('#fShop').value.trim() });
+  $('#fDate').value = todayStr();
+  $('#fPrice').value = '';
+  $('#fShop').value = '';
+  $('#fStatusIn').value = STATUSES[0];
+  renderPurchases();
+  updateCalcFields();
+  toast(t('repurchaseMoved'));
+  $('#fDate').focus();
+}
 
 function renderPhotoSlots() {
   const html = [];
@@ -2128,6 +2215,7 @@ function collectForm() {
     status: $('#fStatusIn').value,
     rating: form.rating,
     memo: $('#fMemo').value.replace(/\s+$/, ''),
+    purchases: form.editingId ? readPurchaseRows().sort(byDateDesc) : [],
   };
 }
 
@@ -2140,6 +2228,7 @@ async function saveForm() {
     return;
   }
   if (!isValidYMD(data.purchaseDate)) { toast(t('badDate')); $('#fDate').focus(); return; }
+  if (data.purchases.some((p) => !isValidYMD(p.date))) { toast(t('badPurchaseHistory')); return; }
   if (form.photos.some((p) => p.busy)) { toast(t('photoBusy')); return; }
 
   const now = Date.now();
@@ -2208,7 +2297,8 @@ function aggregate(list, keyFn) {
   list.forEach((b) => {
     const k = keyFn(b);
     const v = m.get(k) || { count: 0, amount: 0, priced: 0 };
-    v.count++; if (b.priceTHB != null) { v.amount += b.priceTHB; v.priced++; }
+    // 本数・金額は購入履歴を含めた購入本数で数える
+    allPurchases(b).forEach((p) => { v.count++; if (p.priceTHB != null) { v.amount += p.priceTHB; v.priced++; } });
     m.set(k, v);
   });
   return [...m.entries()].map(([key, v]) => ({ key, ...v }));
@@ -2216,19 +2306,22 @@ function aggregate(list, keyFn) {
 
 function renderStats() {
   const list = state.bottles;
-  const total = list.reduce((s, b) => s + (b.priceTHB || 0), 0);
-  const priced = list.filter((b) => b.priceTHB != null);
-  const volPriced = list.filter((b) => b.priceTHB != null && b.volumeMl > 0);
-  const volSum = volPriced.reduce((s, b) => s + b.volumeMl, 0);
-  const per100 = volSum ? volPriced.reduce((s, b) => s + b.priceTHB, 0) / volSum * 100 : null;
+  // 購入本数で集計する（再購入した記録は購入履歴の分も1本ずつ数える）
+  const buys = list.flatMap((b) => allPurchases(b));
+  const total = buys.reduce((s, p) => s + (p.priceTHB || 0), 0);
+  const priced = buys.filter((p) => p.priceTHB != null);
+  const volPriced = buys.filter((p) => p.priceTHB != null && p.volumeMl > 0);
+  const volSum = volPriced.reduce((s, p) => s + p.volumeMl, 0);
+  const per100 = volSum ? volPriced.reduce((s, p) => s + p.priceTHB, 0) / volSum * 100 : null;
   const rated = list.filter((b) => b.rating);
   const avgRating = rated.length ? rated.reduce((s, b) => s + b.rating, 0) / rated.length : null;
   const sampleCount = list.filter((b) => b.isSample).length;
-  const statusCount = STATUSES.map((st) => `${tv(st)} ${list.filter((b) => b.status === st).length}`).join(' ／ ');
+  const statusCount = (buys.length !== list.length ? t('brandsN', { n: list.length }) + ' ／ ' : '') +
+    STATUSES.map((st) => `${tv(st)} ${list.filter((b) => b.status === st).length}`).join(' ／ ');
   const unit = lang === 'en' ? '' : '本';
 
   $('#kpis').innerHTML = `
-    <div class="kpi"><div class="label">${esc(t('kTotal'))}</div><div class="value num">${fmtNum(list.length)}<small>${unit}</small></div><div class="sub">${esc(statusCount)}</div></div>
+    <div class="kpi"><div class="label">${esc(t('kTotal'))}</div><div class="value num">${fmtNum(buys.length)}<small>${unit}</small></div><div class="sub">${esc(statusCount)}</div></div>
     <div class="kpi"><div class="label">${esc(t('kAmount'))}</div><div class="value num">${fmtTHB(total)}</div><div class="sub">${esc(sampleCount ? t('inclSamples', { n: sampleCount }) : 'THB')}</div></div>
     <div class="kpi"><div class="label">${esc(t('kAvg'))}</div><div class="value num">${priced.length ? fmtTHB(Math.round(total / priced.length)) : '—'}</div><div class="sub">${esc(t('avgOf', { n: priced.length }))}</div></div>
     <div class="kpi"><div class="label">${esc(t('kAvg100'))}</div><div class="value num">${fmtUnit(per100)}</div><div class="sub">${esc(t('avgRating', { v: avgRating ? avgRating.toFixed(1) + ' / 5' : '—' }))}</div></div>`;
@@ -2250,7 +2343,7 @@ function renderStats() {
   hBarChart($('#chartCountry'), cRows.map(([label, v]) => ({ label, value: v, text: t('bottles', { n: v }), tip: `${label}: ${t('bottles', { n: v })}` })));
 
   // 月別（直近12か月：今月か最新購入月のうち新しい方で終わる）
-  const latest = list.reduce((m, b) => (isValidYMD(b.purchaseDate) && b.purchaseDate > m) ? b.purchaseDate : m, todayStr());
+  const latest = buys.reduce((m, p) => (isValidYMD(p.date) && p.date > m) ? p.date : m, todayStr());
   const [ly, lm] = latest.split('-').map(Number);
   const months = [];
   for (let i = 11; i >= 0; i--) {
@@ -2258,9 +2351,9 @@ function renderStats() {
     months.push({ key: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`, y: d.getFullYear(), m: d.getMonth() + 1, amount: 0, count: 0 });
   }
   const mIndex = new Map(months.map((m) => [m.key, m]));
-  list.forEach((b) => {
-    const m = isValidYMD(b.purchaseDate) && mIndex.get(b.purchaseDate.slice(0, 7));
-    if (m) { m.amount += b.priceTHB || 0; m.count++; }
+  buys.forEach((p) => {
+    const m = isValidYMD(p.date) && mIndex.get(p.date.slice(0, 7));
+    if (m) { m.amount += p.priceTHB || 0; m.count++; }
   });
   vBarChart($('#chartMonthly'), months);
 }
@@ -2380,7 +2473,7 @@ function vBarChart(el, months) {
    バックアップ：JSON エクスポート／インポート、CSV エクスポート
    ========================================================= */
 const EXPORT_FIELDS = ['no', 'isSample', 'sampleNo', 'purchaseDate', 'name', 'brand', 'category', 'group', 'style', 'legacySubCategory', 'country', 'region',
-  'volumeMl', 'abv', 'priceTHB', 'shop', 'status', 'rating', 'memo', 'createdAt', 'updatedAt'];
+  'volumeMl', 'abv', 'priceTHB', 'shop', 'status', 'rating', 'memo', 'purchases', 'createdAt', 'updatedAt'];
 
 async function exportJSON() {
   if (!state.bottles.length) { toast(t('exportNone')); return; }
@@ -2434,6 +2527,9 @@ function normalizeBottle(raw) {
     createdAt: Number(raw.createdAt) || Date.now(), updatedAt: Number(raw.updatedAt) || Date.now(),
   };
   if (cls.legacy != null) rec.legacySubCategory = cls.legacy;
+  const purchases = (Array.isArray(raw.purchases) ? raw.purchases : []).filter((p) => p && isValidYMD(p.date))
+    .map((p) => ({ date: p.date, priceTHB: num(p.priceTHB), volumeMl: num(p.volumeMl), shop: str(p.shop) })).sort(byDateDesc);
+  if (purchases.length) rec.purchases = purchases;
   return rec;
 }
 
@@ -2528,9 +2624,11 @@ function exportCSV() {
   const base = weekBaseDate();
   const header = lang === 'en'
     ? ['No.', 'Sample', 'Purchase date', 'Week', 'Name', 'Brand / distillery', 'Type', 'Class', 'Style', 'Old sub-type', 'Country', 'Region',
-      'Volume (ml)', 'ABV (%)', 'Price (THB)', 'Price per 100ml (THB)', 'Shop', 'Status', 'Rating', 'Memo', 'Photos']
+      'Volume (ml)', 'ABV (%)', 'Price (THB)', 'Price per 100ml (THB)', 'Shop', 'Status', 'Rating', 'Memo', 'Photos',
+      'Times bought', 'Total spent (THB)', 'Earlier purchases']
     : ['No.', 'サンプル', '購入日', '週番号', '銘柄名', 'ブランド／蒸留所・醸造所', '種別', '大分類', '小分類', '旧サブ種別', '原産国', '産地・地域',
-      '内容量(ml)', 'アルコール度数(%)', '購入金額(THB)', '100mlあたり単価(THB)', '購入店', '状態', '評価', 'メモ', '写真枚数'];
+      '内容量(ml)', 'アルコール度数(%)', '購入金額(THB)', '100mlあたり単価(THB)', '購入店', '状態', '評価', 'メモ', '写真枚数',
+      '購入回数', '累計金額(THB)', '過去の購入'];
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const sorted = state.bottles.slice().sort((a, b) => SORT_VALUE.no(a) - SORT_VALUE.no(b));
   const lines = [header.map(q).join(',')];
@@ -2541,7 +2639,8 @@ function exportCSV() {
     lines.push([displayNo(b), b.isSample ? t('csvSample') : '', b.purchaseDate, wn && wn >= 1 ? t('week', { n: wn }) : '', b.name, b.brand,
       c.category, c.group, c.style, b.legacySubCategory ?? b.subCategory ?? '',
       b.country, b.region, b.volumeMl ?? '', b.abv ?? '', b.priceTHB ?? '', up == null ? '' : Math.round(up * 10) / 10,
-      b.shop, b.status, b.rating || '', b.memo, (b.photos || []).length].map(q).join(','));
+      b.shop, b.status, b.rating || '', b.memo, (b.photos || []).length,
+      purchaseCount(b), spentTHB(b), pastPurchases(b).map((p) => [p.date, p.priceTHB != null ? `${p.priceTHB}THB` : '', p.volumeMl != null ? `${p.volumeMl}ml` : '', p.shop].filter(Boolean).join(' ')).join(' / ')].map(q).join(','));
   });
   // Excel で文字化けしないよう UTF-8 BOM を付ける
   const blob = new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
@@ -2829,6 +2928,50 @@ function claimImportFiles(names) {
 }
 
 // fromMenu：⚙メニューから実行した場合（結果が0件でも知らせる）
+/* 再購入の登録データ：{ repurchase: { no, name }, purchaseDate, priceTHB, volumeMl?, shop, status }
+   No. で既存の記録を探し、今の購入情報を購入履歴に移して新しい購入情報に置き換える */
+const isRepurchase = (raw) => !!raw && typeof raw.repurchase === 'object' && raw.repurchase !== null;
+const loose = (s) => String(s || '').normalize('NFKC').replace(/[\s・･.\-（）()]/g, '').toLowerCase();
+function repurchaseTarget(raw) {
+  const no = Number(raw.repurchase.no);
+  return state.bottles.find((b) => !b.isSample && b.no === no) || null;
+}
+function repurchaseLine(raw) {
+  const want = String(raw.repurchase.name || raw.name || '');
+  const b = repurchaseTarget(raw);
+  if (!b) return t('importsRepurchaseMissing', { no: raw.repurchase.no, want });
+  const same = !want || loose(b.name).includes(loose(want)) || loose(want).includes(loose(b.name));
+  return t('importsRepurchaseLine', { no: b.no, name: b.name, date: isValidYMD(raw.purchaseDate) ? raw.purchaseDate : todayStr() }) +
+    (same ? '' : t('importsRepurchaseWarn', { want }));
+}
+function applyRepurchases(raws) {
+  let done = 0;
+  const missing = [];
+  const updated = new Map();   // 同じ記録に続けて追加する場合に備え、書き込んだ内容を保持
+  const now = Date.now();
+  for (const raw of raws) {
+    const found = repurchaseTarget(raw);
+    if (!found) { missing.push(`No.${raw.repurchase.no}`); continue; }
+    const b = updated.get(found.id) || found;
+    const num = (v) => { const n = parseNum(v); return n == null ? null : n; };
+    const buy = {
+      date: isValidYMD(raw.purchaseDate) ? raw.purchaseDate : todayStr(),
+      priceTHB: num(raw.priceTHB), volumeMl: raw.volumeMl != null ? num(raw.volumeMl) : (b.volumeMl ?? null), shop: String(raw.shop ?? ''),
+    };
+    // 日付の新しいものを記録の購入情報にし、残りを購入履歴にする（同じ日付なら今回の購入を新しい方とする）
+    const all = [buy, ...allPurchases(b)].sort(byDateDesc);
+    const [cur, ...past] = all;
+    const patch = { purchaseDate: cur.date, priceTHB: cur.priceTHB, volumeMl: cur.volumeMl, shop: cur.shop, purchases: past, updatedAt: now };
+    if (cur === buy) patch.status = STATUSES.includes(raw.status) ? raw.status : STATUSES[0];
+    const batch = writeBatch(db);
+    batch.update(bottleRef(found.id), patch);
+    commitBatch(batch);
+    updated.set(found.id, { ...b, ...patch });
+    done++;
+  }
+  return { done, missing };
+}
+
 async function checkImports(fromMenu = false) {
   if (VIEW || !uid || !state.loaded || importsBusy || migrating) return;
   if (!fromMenu && Date.now() - importsLastAt < 10000) return;   // 短時間の連続確認を避ける
@@ -2867,8 +3010,9 @@ async function checkImports(fromMenu = false) {
 
     if (uid !== myUid) return;
     const bottles = files.flatMap((f) => f.bottles);
-    const lines = bottles.slice(0, 8).map((b) => `・${String(b?.name || t('unnamed'))}${isValidYMD(b?.purchaseDate) ? `（${b.purchaseDate}）` : ''}` +
-      (importPhotoSources(b).length ? ` 📷${importPhotoSources(b).length}` : ''));
+    const lines = bottles.slice(0, 8).map((b) => (isRepurchase(b) ? repurchaseLine(b)
+      : `・${String(b?.name || t('unnamed'))}${isValidYMD(b?.purchaseDate) ? `（${b.purchaseDate}）` : ''}` +
+        (importPhotoSources(b).length ? ` 📷${importPhotoSources(b).length}` : '')));
     if (bottles.length > 8) lines.push(t('andMore', { n: bottles.length - 8 }));
     const v = await ask({
       title: t('importsTitle'),
@@ -2884,6 +3028,7 @@ async function checkImports(fromMenu = false) {
     for (const f of files) {
       const items = [];
       for (const raw of f.bottles) {
+        if (isRepurchase(raw)) { items.push({ repurchase: raw }); continue; }
         const photos = [];
         for (const src of importPhotoSources(raw)) {
           try { photos.push(await preparePhoto(await loadImportPhoto(src))); } catch (err) { console.warn(err); photoFail++; }
@@ -2895,11 +3040,14 @@ async function checkImports(fromMenu = false) {
     if (uid !== myUid) return;
 
     const mine = await claimImportFiles(files.map((f) => f.name));
-    const prepared = loaded.filter((l) => mine.includes(l.name)).flatMap((l) => l.items);
-    if (!prepared.length) { toast(t('importsElsewhere')); return; }
-    // 既存のインポートの「追加」と同じ扱い（No. は続きから）
-    writePrepared(prepared);
-    toast(t('importsDone', { n: prepared.length }) + (photoFail ? t('importsPhotoFail', { n: photoFail }) : ''));
+    const chosen = loaded.filter((l) => mine.includes(l.name)).flatMap((l) => l.items);
+    if (!chosen.length) { toast(t('importsElsewhere')); return; }
+    // 新しい銘柄は既存のインポートの「追加」と同じ扱い（No. は続きから）。再購入は既存の記録に購入履歴を追加
+    const prepared = chosen.filter((i) => !i.repurchase);
+    if (prepared.length) writePrepared(prepared);
+    const rp = applyRepurchases(chosen.filter((i) => i.repurchase).map((i) => i.repurchase));
+    toast(t('importsDone', { n: prepared.length + rp.done }) + (photoFail ? t('importsPhotoFail', { n: photoFail }) : '') +
+      (rp.missing.length ? t('importsRepurchaseSkipped', { list: rp.missing.join(', ') }) : ''));
   } catch (err) {
     console.error(err);
     if (fromMenu) toast(t('importsCheckFailed', { e: errText(err) }));
