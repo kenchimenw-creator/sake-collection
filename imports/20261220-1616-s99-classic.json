@@ -1,0 +1,26 @@
+{
+  "app": "sake-collection",
+  "version": 2,
+  "source": "claude-code",
+  "createdAt": "2026-12-20T16:16:00+07:00",
+  "bottles": [
+    {
+      "purchaseDate": "2026-12-20",
+      "name": "S99 クラシック スペシャル ブレンデッドスピリッツ（S99 Classic Special Blended Spirits）",
+      "brand": "CCM スピリッツ（販売：タナワット／TNWI）",
+      "category": "ウイスキー",
+      "group": "タイウイスキー",
+      "style": "タイ ブレンデッドスピリッツ",
+      "country": "タイ",
+      "region": "カンチャナブリー県タームアン郡",
+      "volumeMl": 700,
+      "abv": 35,
+      "priceTHB": 299,
+      "shop": "7-Eleven",
+      "status": "未開栓",
+      "rating": 0,
+      "memo": "カンチャナブリーの CCM スピリッツが蒸溜・ブレンド・瓶詰めするタイのブレンデッドスピリッツ。手頃な価格で飲み口が柔らかく、ソーダ割りやロック、カクテルに向く。",
+      "photos": ["photos/20261220-1616-s99-classic-1.jpg"]
+    }
+  ]
+}
